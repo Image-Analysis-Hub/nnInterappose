@@ -546,10 +546,11 @@ public class Interact implements PlugIn
 		ortho_views = true;
 		
 		// duplicate because reslice take it over
-		Duplicator dup = new Duplicator();
-		ImagePlus dimp = dup.run(imp);
-		dimp.show();
-		IJ.run(dimp, "Reslice [/]...", "output=0.500 start=Left rotate avoid");
+		//Duplicator dup = new Duplicator();
+		//ImagePlus dimp = dup.run(imp);
+		merged.show();
+		merged.resetRoi();
+		IJ.run(merged, "Reslice [/]...", "output=0.500 start=Left rotate avoid");
 
 		yzimp = IJ.getImage();
 		yzimp.setTitle("YZ View");
@@ -557,8 +558,10 @@ public class Interact implements PlugIn
 	    yzimp.show();
 	
 	    // reslice in the other direction: reslice always do in XZ direction, no choice
-		Slicer slicer = new Slicer();
-		xzimp = slicer.reslice(imp); 
+		//Slicer slicer = new Slicer();
+	    //xzimp = slicer.reslice(merged);
+		IJ.run(merged, "Reslice [/]...", "output=0.500 start=Top avoid");
+		xzimp = IJ.getImage(); 
 		xzimp.setTitle("XZ View");
 		xzimp.resetDisplayRange();
 		xzimp.show();
@@ -601,8 +604,8 @@ public class Interact implements PlugIn
 	        {
 	            if (busy) return;
 	            if (i == merged)        setPosition(cx, cy, merged.getZ() - 1);
-	            else if (i == xzimp) setPosition(cx, xzimp.getCurrentSlice() - 1, cz);
-	            else if (i == yzimp) setPosition(yzimp.getCurrentSlice() - 1, cy, cz);
+	            else if (i == xzimp) setPosition(cx, xzimp.getZ() - 1, cz);
+	            else if (i == yzimp) setPosition(yzimp.getZ() - 1, cy, cz);
 	        }
 	    };
 	    ImagePlus.addImageListener(imageListener);
@@ -647,8 +650,8 @@ public class Interact implements PlugIn
 	        cz = Math.max(0, Math.min(merged.getNSlices() - 1, z));
 
 	        if (merged.getZ()  != cz + 1) merged.setZ(cz + 1);
-	        if (xzimp.getCurrentSlice() != cy + 1) xzimp.setSlice(cy + 1);
-	        if (yzimp.getCurrentSlice() != cx + 1) yzimp.setSlice(cx + 1);
+	        if (xzimp.getZ() != cy + 1) xzimp.setZ(cy + 1);
+	        if (yzimp.getZ() != cx + 1) yzimp.setZ(cx + 1);
 
 	        updateCrosshairs();
 	    } finally {
